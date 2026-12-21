@@ -197,7 +197,7 @@ export default {
       const pattern = url.searchParams.get('pattern');
 
       // 路径白名单：仅允许 /、/all、/all/:digits，其余一律 404
-      const notFound = () => createResponse({ error: 'Not Found' }, 404);
+      const notFound = () => new Response(null, { status: 404 });
 
       // 路由: GET /all/:digitFilter?pattern=xxx
       if (pathParts[0] === 'all' && pathParts.length === 2) {
