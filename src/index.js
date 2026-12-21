@@ -188,18 +188,26 @@ export default {
       // 获取 pattern 参数（如果存在）
       const pattern = url.searchParams.get('pattern');
 
+      // 路径白名单：仅允许 /、/all、/all/:digits，其余一律 404
+      const notFound = () => createResponse({ error: 'Not Found' }, 404);
+
       // 路由: GET /all/:digitFilter?pattern=xxx
-      if (pathParts[0] === 'all' && pathParts[1]) {
+      if (pathParts[0] === 'all' && pathParts.length === 2) {
+        if (!/^\d+$/.test(pathParts[1])) return notFound();
         return await handleGetAllWithDigitFilter(env, pathParts[1], pattern);
       }
 
       // 路由: GET /all?pattern=xxx
-      if (pathParts[0] === 'all') {
+      if (pathParts.length === 1 && pathParts[0] === 'all') {
         return await handleGetAll(env, pattern);
       }
 
       // 路由: GET /?pattern=xxx
-      return await handleGetKeys(env, pattern);
+      if (pathParts.length === 0) {
+        return await handleGetKeys(env, pattern);
+      }
+
+      return notFound();
 
     } catch (error) {
       console.error('Error:', error);
