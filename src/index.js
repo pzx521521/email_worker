@@ -140,15 +140,23 @@ function hasNfPrefix(...addresses) {
 
 export default {
   async email(message, env) {
-    const headers = createRedisHeaders(env);
-    const rawEmail = await streamToArrayBuffer(message.raw, message.rawSize);
-    const parser = new PostalMime();
-    const parsedEmail = await parser.parse(rawEmail);
+    // 先判断：未通过 SPF/DKIM/DMARC 的邮件无法转发，直接丢弃，不入库
+    if (!message.canBeForwarded) {
+      console.log('skip unauthenticated email', { from: message.from, to: message.to });
+      return;
+    }
 
     const { to } = message;
     const headerFrom = message.headers.get("from");
     const subject = message.headers.get("subject");
     const headerTo = message.headers.get("to");
+    const isNf = hasNfPrefix(to, headerTo);
+
+    const headers = createRedisHeaders(env);
+    const rawEmail = await streamToArrayBuffer(message.raw, message.rawSize);
+    const parser = new PostalMime();
+    const parsedEmail = await parser.parse(rawEmail);
+
     const redisKey = `${headerFrom}|${to}|${headerTo}`;
     const ttl = 60 * 15;
 
@@ -172,7 +180,7 @@ export default {
 
 
     // nf_ 前缀：不转发到 QQ，直接丢弃
-    if (hasNfPrefix(to, headerTo)) {
+    if (isNf) {
       console.log(`skip forward for nf_ address: to=${to}, headerTo=${headerTo}`);
       return;
     }
