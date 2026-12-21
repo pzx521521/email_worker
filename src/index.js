@@ -226,8 +226,3 @@ export default {
     }
   },
 };
-
-// 为了支持 CommonJS require
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { default: exports.default };
-}
