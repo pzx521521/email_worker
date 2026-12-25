@@ -9,6 +9,6 @@
     "server": "node scripts/server.js"
   },
   "dependencies": {
-    "postal-mime": "^4.2.0"
+    "postal-mime": "^4.3.0"
   }
 }
